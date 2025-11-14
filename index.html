@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combate ao Aedes Aegypti - Proteja-se!</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00695c 0%, #00897b 50%, #26a69a 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            position: absolute;
+            top: 2rem;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 10;
+        }
+
+        .logo-img {
+            height: 120px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 90px;
+            }
+            .logo-container {
+                padding: 0 1rem;
+            }
+        }
+
+        .mosquito-animation {
+            position: absolute;
+            font-size: 3rem;
+            animation: flyAround 15s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes flyAround {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(200px, 100px) rotate(90deg); }
+            50% { transform: translate(400px, -50px) rotate(180deg); }
+            75% { transform: translate(200px, -150px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            font-size: 6rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+            animation: fadeIn 1.5s ease-out;
+            font-weight: 600;
+        }
+
+        .warning-text {
+            font-size: 1.3rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+            animation: fadeIn 2s ease-out;
+            max-width: 800px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cta-button {
+            background: #fff;
+            color: #00695c;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .info-section {
+            padding: 5rem 2rem;
+            background: rgba(255, 255, 255, 0.97);
+            color: #00695c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .alert-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: pulse 3s infinite;
+        }
+
+        .alert-box h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-box p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #00897b 0%, #26a69a 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: white;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .card.visible {
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .card p {
+            line-height: 1.7;
+            opacity: 0.95;
+            font-size: 1.05rem;
+        }
+
+        .charts-section {
+            background: #f5f5f5;
+            padding: 5rem 2rem;
+            color: #00695c;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-top: 1rem;
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.3rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .prevention-section {
+            background: linear-gradient(135deg, #00695c 0%, #004d40 100%);
+            padding: 5rem 2rem;
+        }
+
+        .prevention-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .prevention-card {
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .prevention-card:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-5px);
+        }
+
+        .prevention-card h4 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .prevention-card p {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .footer {
+            background: #004d40;
+            padding: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="logo-container">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlXhzGAMyWdikYs89rfFNXy_XdmU55C-KKEw&s" alt="Logo Esquerda" class="logo-img">
+            <img src="https://sindiviarios-wp.s3.sa-east-1.amazonaws.com/wp-content/uploads/2016/10/17173307/logo-cipa-sipat.png" alt="Logo CIPA" class="logo-img">
+        </div>
+
+        <div class="mosquito-animation" style="top: 20%; left: 10%;">🦟</div>
+        <div class="mosquito-animation" style="top: 60%; right: 15%; animation-delay: 5s;">🦟</div>
+        <div class="mosquito-animation" style="top: 40%; left: 70%; animation-delay: 10s;">🦟</div>
+        
+        <div class="content">
+            <div class="logo">🚫🦟</div>
+            <h1>COMBATE AO AEDES AEGYPTI</h1>
+            <p class="subtitle">10 minutos podem salvar vidas!</p>
+            <p class="warning-text">Dengue, Zika e Chikungunya mataram mais de 6.000 pessoas em 2024. Juntos podemos mudar essa realidade.</p>
+            <a href="https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/a/aedes-aegypti" target="_blank" class="cta-button">Saiba Mais no Site Oficial</a>
+        </div>
+    </section>
+
+    <section class="info-section">
+        <div class="container">
+            <div class="alert-box">
+                <h3>⚠️ ALERTA: 2024 foi o ano mais grave da história</h3>
+                <p><strong>6,5 MILHÕES de casos de dengue</strong> foram registrados no Brasil em 2024, com quase <strong>6.000 mortes confirmadas</strong>. Um aumento de 400% em relação a 2023. É hora de agir!</p>
+            </div>
+
+            <h2>Conheça as Doenças Transmitidas pelo Aedes</h2>
+            <p class="section-subtitle">Um único mosquito pode transmitir múltiplas doenças graves</p>
+            
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">🤒</div>
+                    <h3>Dengue</h3>
+                    <p>Causa febre alta, dores intensas no corpo e articulações, manchas vermelhas na pele. Pode evoluir para formas graves com hemorragias e até morte.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">🤰</div>
+                    <h3>Zika</h3>
+                    <p>Provoca febre, manchas vermelhas, coceira e dores. Extremamente perigosa para gestantes, pode causar microcefalia em bebês.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">🦴</div>
+                    <h3>Chikungunya</h3>
+                    <p>Causa dores articulares intensas que podem durar meses ou anos. Febre alta e manchas pelo corpo. Dores tão fortes que podem incapacitar.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">💛</div>
+                    <h3>Febre Amarela</h3>
+                    <p>Doença grave que causa febre, icterícia (pele amarelada), dores e pode afetar fígado e rins. Vacina disponível no SUS é essencial.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="charts-section">
+        <div class="container">
+            <h2>Evolução dos Casos de Dengue em 2024</h2>
+            <p class="section-subtitle">Veja como a doença se comportou ao longo do ano no Brasil</p>
+            
+            <div class="chart-container">
+                <h3 style="color: #00695c; margin-bottom: 1rem;">Casos de Dengue por Mês - Brasil 2024</h3>
+                <div class="chart-wrapper">
+                    <canvas id="dengueMonthChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="color: #00695c; margin-bottom: 1rem;">Estados com Mais Casos de Dengue em 2024</h3>
+                <div class="chart-wrapper">
+                    <canvas id="dengueStateChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="color: #00695c; margin-bottom: 1rem;">Comparativo: Arboviroses no Brasil 2024</h3>
+                <div class="chart-wrapper">
+                    <canvas id="diseasesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="prevention-section">
+        <div class="container">
+            <h2>Como Se Proteger: 10 Minutos Por Semana</h2>
+            <p class="section-subtitle">Ações simples que salvam vidas. Faça sua parte!</p>
+            
+            <div class="prevention-grid">
+                <div class="prevention-card">
+                    <h4>💧 Elimine Água Parada</h4>
+                    <p>Vire garrafas, baldes e recipientes de boca para baixo. O mosquito se reproduz em apenas 7 dias em água limpa e parada.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🪴 Cuide dos Vasos</h4>
+                    <p>Coloque areia nos pratinhos de plantas ou elimine-os. Troque a água de vasos com frequência usando escova.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🗑️ Descarte Correto do Lixo</h4>
+                    <p>Mantenha lixeiras bem fechadas. Latas, garrafas e pneus são criadouros perfeitos para o mosquito.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🏊 Trate Piscinas</h4>
+                    <p>Mantenha piscinas tratadas com cloro. Se não usar, cubra completamente ou esvazie e vire de cabeça para baixo.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>💦 Caixa D'água Fechada</h4>
+                    <p>Mantenha caixas d'água e cisternas sempre bem tampadas. Um único buraco pode ser entrada para o mosquito.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🌧️ Limpe as Calhas</h4>
+                    <p>Calhas entupidas acumulam água. Limpe-as regularmente, especialmente antes do período de chuvas.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🪟 Use Telas e Repelentes</h4>
+                    <p>Instale telas em janelas e portas. Use repelentes, especialmente em áreas com casos confirmados.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>👕 Vista Roupas Adequadas</h4>
+                    <p>Use roupas claras e que cubram braços e pernas. O mosquito é atraído por cores escuras.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🏡 Receba os Agentes</h4>
+                    <p>Agentes de saúde visitam residências para ajudar. Receba-os e siga as orientações. Eles estão uniformizados.</p>
+                </div>
+
+                <div class="prevention-card">
+                    <h4>🚨 Fique Atento aos Sintomas</h4>
+                    <p>Febre alta, dores no corpo, manchas vermelhas? Procure atendimento médico imediatamente. Não se automedique!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="footer">
+        <p style="font-size: 1.2rem; margin-bottom: 0.5rem;"><strong>Juntos Contra o Aedes Aegypti</strong></p>
+        <p>Campanha desenvolvida pela CIPA - Comissão Interna de Prevenção de Acidentes</p>
+        <p style="margin-top: 1rem; opacity: 0.8;">Dados: Ministério da Saúde do Brasil - 2024</p>
+    </div>
+
+    <script>
+        // Gráfico de Casos por Mês
+        const ctxMonth = document.getElementById('dengueMonthChart').getContext('2d');
+        new Chart(ctxMonth, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                datasets: [{
+                    label: 'Casos de Dengue (milhares)',
+                    data: [512, 1200, 1750, 1400, 800, 400, 250, 180, 150, 130, 120, 100],
+                    borderColor: '#ff6b6b',
+                    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: { size: 14 },
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + ' mil casos';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico de Estados
+        const ctxState = document.getElementById('dengueStateChart').getContext('2d');
+        new Chart(ctxState, {
+            type: 'bar',
+            data: {
+                labels: ['São Paulo', 'Minas Gerais', 'Paraná', 'Distrito Federal', 'Santa Catarina', 'Goiás', 'Rio de Janeiro', 'Espírito Santo'],
+                datasets: [{
+                    label: 'Casos (milhares)',
+                    data: [2183, 1695, 656, 279, 348, 400, 350, 320],
+                    backgroundColor: [
+                        '#ff6b6b',
+                        '#ee5a6f',
+                        '#f06595',
+                        '#cc5de8',
+                        '#845ef7',
+                        '#5c7cfa',
+                        '#339af0',
+                        '#22b8cf'
+                    ],
+                    borderWidth: 0,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + ' mil casos';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico Comparativo de Doenças
+        const ctxDiseases = document.getElementById('diseasesChart').getContext('2d');
+        new Chart(ctxDiseases, {
+            type: 'doughnut',
+            data: {
+                labels: ['Dengue', 'Chikungunya', 'Zika'],
+                datasets: [{
+                    label: 'Casos em 2024',
+                    data: [6500000, 280000, 15000],
+                    backgroundColor: [
+                        '#ff6b6b',
+                        '#ffd43b',
+                        '#51cf66'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: { size: 14 },
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed;
+                                return context.label + ': ' + value.toLocaleString('pt-BR') + ' casos';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Animação dos cards ao scroll
+        const observerOptions = {
+            threshold: 0.3
+        };
+
+        const cardsObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => cardsObserver.observe(card));
+        });
+    </script>
+</body>
+</html>
